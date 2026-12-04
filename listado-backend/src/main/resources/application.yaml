@@ -1,0 +1,62 @@
+server:
+  port: ${BACKEND_PORT:8082}
+
+spring:
+  application:
+    name: books_sample
+
+  datasource:
+    # Overall Connection Properties
+    url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5435/escuela}
+    username: ${DATASOURCE_USERNAME:eliascardona}
+    password: ${DATASOURCE_PASSWORD:elias123}
+    driver-class-name: ${DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
+
+    hikari:
+      # Connection Pool Configuration
+      pool-name: HikariPoolSpringBootChat
+      maximum-pool-size: 20
+
+  jpa:
+    # JPA Configuration
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    database: POSTGRESQL
+    generate-ddl: true
+    show-sql: true
+
+    # Hibernate Properties (Explicit & Production-Ready)
+    properties:
+      hibernate:
+        # Dialect & SQL
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: ${DATASOURCE_SCHEMA:public}
+
+        # SQL Formatting & Logging
+        format_sql: true
+        use_sql_comments: true
+        highlight_sql: true
+        show_sql: true
+
+        # JDBC & Batch Settings
+        jdbc:
+          time_zone: UTC
+
+# Configuracion inicial de AWS (EC2/Lightsail, S3 y Amazon Location Service)
+aws:
+  region: ${AWS_REGION:us-east-1}
+  access-key: ${AWS_ACCESS_KEY_ID:}
+  secret-key: ${AWS_SECRET_ACCESS_KEY:}
+  hosting:
+    service: ${AWS_HOSTING_SERVICE:EC2 / Lightsail}
+  s3:
+    bucket-name: ${AWS_S3_BUCKET:complane-renta-autos-imagenes}
+    enabled: ${AWS_S3_ENABLED:false}
+  location:
+    enabled: ${AWS_LOCATION_ENABLED:false}
+    map-name: ${AWS_LOCATION_MAP_NAME:complane-aguascalientes-map}
+    tracker-name: ${AWS_LOCATION_TRACKER_NAME:complane-vehiculos-tracker}
+    api-key: ${AWS_LOCATION_API_KEY:}
+    default-lat: ${AWS_LOCATION_DEFAULT_LAT:21.8853}
+    default-lng: ${AWS_LOCATION_DEFAULT_LNG:-102.2916}
+    default-zoom: ${AWS_LOCATION_DEFAULT_ZOOM:13}
+
