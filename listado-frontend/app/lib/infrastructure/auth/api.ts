@@ -1,7 +1,7 @@
-import { apiClient } from "../api/client";
-import { zod_string } from "~/lib/shared/types";
-import z from "zod";
-import type { LoginCommand } from "~/lib/login/request-types";
+import z from 'zod';
+import type { LoginCommand } from '~/lib/login/request-types';
+import { zod_string } from '~/lib/shared/types';
+import { apiClient } from '../api/client';
 
 export const LegacyAuthResponseSchema = z.object({
   access_token: zod_string,
@@ -10,59 +10,64 @@ export const LegacyAuthResponseSchema = z.object({
 });
 export type LegacyAuthResponse = z.infer<typeof LegacyAuthResponseSchema>;
 
-export const AuthResponseSchema = z.object({
-  access_token: zod_string,
-  id_token: zod_string,
-  session_state: zod_string,
-  scope: zod_string,
-  token_type: zod_string,
-  authData: z.record(zod_string, z.any()),
-  expires_in: z.number(),
-  refresh_expires_in: z.number(),
-  'not-before-policy': z.number(),
-});
+export const AuthResponseSchema = z
+  .object({
+    access_token: zod_string,
+  })
+  .passthrough();
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
 
 export async function performLogin(
-  formData: Record<string, any>,
+  formData: Record<string, any>
 ): Promise<LegacyAuthResponse> {
   try {
-    const result = await apiClient.post<LegacyAuthResponse>("/auth/login", formData);
+    const result = await apiClient.post<LegacyAuthResponse>(
+      '/auth/login',
+      formData
+    );
     return result;
   } catch (error) {
-    console.error("Error login user:", error);
+    console.error('Error login user:', error);
     throw error;
   }
 }
 
 export async function performLoginWithKeycloak(
-  loginCommand: LoginCommand,
+  loginCommand: LoginCommand
 ): Promise<AuthResponse> {
   try {
     const params = new URLSearchParams();
-    params.append("grant_type", "password");
-    params.append("client_id", "fastapi-api");
-    params.append("username", loginCommand.username);
-    params.append("password", loginCommand.password);
-    params.append("scope", "openid");
+    params.append('grant_type', 'password');
+    params.append('client_id', 'fastapi-api');
+    params.append('username', loginCommand.username);
+    params.append('password', loginCommand.password);
+    params.append('scope', 'openid');
 
-    console.log(params.toString());
-
-    const response = await fetch(`http://localhost:8081/realms/cybersecurity/protocol/openid-connect/token`, {
-      method: "POST",
+    const tokenUrl =
+      process.env.KEYCLOAK_TOKEN_URL ??
+      'http://localhost:8081/realms/cybersecurity/protocol/openid-connect/token';
+    const response = await fetch(tokenUrl, {
+      method: 'POST',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: params, // application/x-www-form-urlencoded
+      body: params,
     });
-    const json = await response.json()
+    const body: unknown = await response.json();
+    if (!response.ok) {
+      const errorDescription =
+        typeof body === 'object' &&
+        body !== null &&
+        'error_description' in body &&
+        typeof body.error_description === 'string'
+          ? body.error_description
+          : 'Keycloak rechazó las credenciales.';
+      throw new Error(errorDescription);
+    }
 
-    console.log("[Response from Keyclock API]", json);
-
-    return json;
-
+    return AuthResponseSchema.parse(body);
   } catch (error) {
-    console.error("Error login user:", error);
+    console.error('Error login user:', error);
     throw error;
   }
 }

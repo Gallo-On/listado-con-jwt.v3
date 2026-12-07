@@ -118,8 +118,6 @@ export const createApiClient = (
     if (withToken) {
       try {
         if (token) {
-          console.log('Access token is', token);
-
           headers['Authorization'] = `Bearer ${token}`;
         }
       } catch (error) {
@@ -147,7 +145,7 @@ export const createApiClient = (
     if (!response.ok) {
       let errorData;
       try {
-        if (contentType?.includes('application/json')) {
+        if (contentType?.includes('json')) {
           errorData = await response.json();
 
           // Try to validate with error schema
@@ -170,7 +168,7 @@ export const createApiClient = (
       };
     }
 
-    if (contentType?.includes('application/json')) {
+    if (contentType?.includes('json')) {
       return (await response.json()) as Promise<T>;
     }
 

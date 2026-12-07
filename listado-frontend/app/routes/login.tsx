@@ -25,7 +25,6 @@ export async function action(args: Route.ActionArgs) {
       {
         success: true,
         message: "Thanks, we have recieved your submission",
-        response: authResponse,
       },
       {
         headers: {

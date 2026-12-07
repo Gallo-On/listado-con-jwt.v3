@@ -5,6 +5,13 @@ spring:
   application:
     name: books_sample
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/cybersecurity}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/cybersecurity/protocol/openid-connect/certs}
+
   datasource:
     # Overall Connection Properties
     url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5435/escuela}
@@ -23,6 +30,8 @@ spring:
     database: POSTGRESQL
     generate-ddl: true
     show-sql: true
+    hibernate:
+      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
 
     # Hibernate Properties (Explicit & Production-Ready)
     properties:

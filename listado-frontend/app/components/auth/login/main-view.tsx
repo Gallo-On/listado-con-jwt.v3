@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { useActionData, useFetcher, useSubmit } from "react-router";
+import { useActionData, useSubmit } from "react-router";
 import { toast } from "sonner";
 import { FormTrigger } from "~/components/forms/form-submission-trigger";
 import type { LoginCommand } from "~/lib/login/request-types";
@@ -33,13 +33,10 @@ export function MainViewLogin() {
     useEffect(() => {
         if (actionData?.success) {
             toast.success("Iniciaste sesión con éxito");
-            console.log(actionData.response?.access_token);
         }
     }, [actionData?.success]);
 
-    function createBookWrapper(data: any) {
-        console.log('data from HF', data);
-
+    function submitLogin(data: any) {
         const loginCommand: LoginCommand = {
             username: data.username,
             password: data.password,
@@ -62,7 +59,7 @@ export function MainViewLogin() {
                         containerClassName="border border-gray-100"
                         className="py-6 px-4"
                         fieldArray={formFields}
-                        onSubmit={createBookWrapper}
+                        onSubmit={submitLogin}
                         disabled={false}
                     />
                 </FormProvider>

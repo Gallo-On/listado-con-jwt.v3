@@ -29,12 +29,14 @@ services:
     environment:
       BACKEND_PORT: ${BACKEND_PORT}
 
-      DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DATASOURCE_URL: jdbc:postgresql://listado_oauth_postgres:5432/${POSTGRES_DB}
       DATASOURCE_USERNAME: ${POSTGRES_USER}
       DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       DATASOURCE_VERSION: ${DATASOURCE_VERSION}
       DATASOURCE_SCHEMA: ${DATASOURCE_SCHEMA}
       HIBERNATE_DDL_AUTO: ${HIBERNATE_DDL_AUTO}
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI:-http://localhost:8081/realms/cybersecurity}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI:-http://host.docker.internal:8081/realms/cybersecurity/protocol/openid-connect/certs}
 
     ports:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
@@ -50,7 +52,8 @@ services:
     container_name: listado_frontend_container
     restart: unless-stopped
     environment:
-      SERVER_API_URL: ${SERVER_API_URL}
+      SERVER_API_URL: http://listado_oauth_backend:${BACKEND_PORT}/api/
+      KEYCLOAK_TOKEN_URL: ${KEYCLOAK_TOKEN_URL:-http://host.docker.internal:8081/realms/cybersecurity/protocol/openid-connect/token}
       VITE_API_URL: ${VITE_API_URL}
 
     ports:
